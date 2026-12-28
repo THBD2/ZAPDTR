@@ -277,7 +277,13 @@ endif()
 
 set(ROOT_NAMESPACE ZAPD)
 
-if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
+if(MINGW)
+    # THB_ZAPD_COFF_V3: ZAPDLib contains both C and C++ objects.
+    set_target_properties(ZAPDLib ZAPD PROPERTIES
+        INTERPROCEDURAL_OPTIMIZATION OFF
+        INTERPROCEDURAL_OPTIMIZATION_RELEASE OFF
+    )
+elseif (CMAKE_SYSTEM_NAME STREQUAL "Windows")
     set_target_properties(${PROJECT_NAME} PROPERTIES
     INTERPROCEDURAL_OPTIMIZATION_RELEASE "TRUE"
     )
@@ -382,7 +388,7 @@ if ("${CMAKE_CXX_COMPILER_ID}" MATCHES "GNU|Clang|AppleClang")
     else()
         target_link_options(${PROJECT_NAME} PUBLIC
             -pthread
-            -Wl,-export-dynamic
+            "$<$<NOT:$<BOOL:${MINGW}>>:-Wl,-export-dynamic>"
         )
     endif()
 
@@ -396,7 +402,14 @@ add_dependencies(${PROJECT_NAME}
     libultraship
 )
 
-if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
+if(MINGW)
+    set(ADDITIONAL_LIBRARY_DEPENDENCIES
+        -Wl,--whole-archive $<TARGET_FILE:OTRExporter> -Wl,--no-whole-archive
+        libultraship
+        storm
+        PNG::PNG
+    )
+elseif (CMAKE_SYSTEM_NAME STREQUAL "Windows")
     set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
     set(ADDITIONAL_LIBRARY_DEPENDENCIES
     	"-WHOLEARCHIVE:$<TARGET_LINKER_FILE_DIR:OTRExporter>/$<TARGET_LINKER_FILE_NAME:OTRExporter>"

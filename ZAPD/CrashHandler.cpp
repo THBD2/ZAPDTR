@@ -1,3 +1,9 @@
+// THB_ZAPD_MINGW_BACKTRACE_V1
+#if defined(__MINGW32__) && defined(_WIN32)
+#include "CrashHandler.h"
+// Keep the default Windows exception handling in the MinGW ZAPD tool.
+void CrashHandler_Init() {}
+#else
 #include "CrashHandler.h"
 #include "Utils/StringHelper.h"
 
@@ -206,3 +212,4 @@ void CrashHandler_Init()
 #endif
 	#endif
 }
+#endif // THB_ZAPD_MINGW_BACKTRACE_V1
